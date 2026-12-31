@@ -1,0 +1,50 @@
+{
+  "name": "aigrow",
+  "version": "1.0.0",
+  "description": "Connect Claude Code, Codex CLI, OpenCode, Cline, Aider and other coding tools to the AIGROW API with one command, and undo it with another.",
+  "keywords": [
+    "aigrow",
+    "claude-code",
+    "codex",
+    "codex-cli",
+    "opencode",
+    "cline",
+    "aider",
+    "gemini-cli",
+    "coding-agent",
+    "setup",
+    "api-key",
+    "claude",
+    "gpt",
+    "gemini",
+    "llm",
+    "cli"
+  ],
+  "homepage": "https://aigrow.gg/ai-api/guide?utm_source=npm&utm_medium=cli",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/AIGrow-GG/aigrow-cli.git"
+  },
+  "bugs": {
+    "email": "hello@aigrow.gg"
+  },
+  "license": "MIT",
+  "author": "AIGROW <hello@aigrow.gg> (https://aigrow.gg)",
+  "type": "module",
+  "bin": {
+    "aigrow": "bin/aigrow.js"
+  },
+  "files": [
+    "bin",
+    "src"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.js"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}
