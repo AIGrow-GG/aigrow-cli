@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import { addBlock, dropBlock, isOnlyOurs } from './block.js';
 import { dropParts, gitWouldTakeIt, modeFor, readSettings, sumOf, writeWhole } from './files.js';
 import { compact, dropMember, parse, setMember, valueAt } from './json.js';
-import { judge, masked } from './ours.js';
+import { holdsKey, judge, masked } from './ours.js';
 import { Refusal } from './refusal.js';
 import { TOOLS } from './tools.js';
 
@@ -44,12 +44,12 @@ export function prepare(computer, edit, { key, inRepo = false }) {
       );
     const now = readSettings(computer, file);
     const after = edited(edit, now.text);
-    const holdsKey = after.includes(key);
-    if (holdsKey && !inRepo && gitWouldTakeIt(computer, now.real))
+    const withKey = after.includes(key);
+    if (withKey && !inRepo && gitWouldTakeIt(computer, now.real))
       throw new Refusal(
         'it is in a git repository, and your key would be in it. Have git ignore it, or add --in-repo'
       );
-    return { ...now, edit, after, wanted: modeFor(now.mode, holdsKey) };
+    return { ...now, edit, after, wanted: modeFor(now.mode, withKey) };
   } catch (error) {
     if (error instanceof Refusal) error.file = file;
     throw error;
@@ -194,12 +194,13 @@ export function undoFile(computer, state, file, key) {
     if (!judged.exact) copies.push(state.keepCopy(tool, file, now.bytes));
   }
 
+  const stillHasKey = result !== null && holdsKey(result.toString('utf8'), key);
   if (result === null) {
     fs.rmSync(real, { force: true });
     state.dropFolders();
   } else {
     state.makeFolder(real);
-    writeWhole(real, result, mode ?? now.mode ?? undefined);
+    writeWhole(real, result, modeFor(mode ?? now.mode, stillHasKey));
   }
 
   // The list first and the copy after it: stopped in between, the next undo
@@ -221,10 +222,5 @@ export function undoFile(computer, state, file, key) {
       copies.unshift(backup);
     }
   }
-  return {
-    how,
-    lost,
-    copies,
-    stillHasKey: key !== '' && result !== null && result.includes(key),
-  };
+  return { how, lost, copies, stillHasKey };
 }

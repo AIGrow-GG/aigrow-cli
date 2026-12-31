@@ -326,6 +326,32 @@ test('the key stays out of a file git would commit', { skip: !hasGit }, async ()
   assert.equal((await connectAll(at)).code, 0, 'an ignored file is fine');
 });
 
+test('no answer from git is not a no', { skip: !hasGit }, async () => {
+  const says = (words) => `[ "$LC_ALL" = C ] || exit 128\necho "fatal: ${words}" >&2\nexit 128`;
+  const owner = says("detected dubious ownership in repository at '/x'");
+  const none = says('not a git repository (or any of the parent directories): .git');
+  const gone = says('not a git repository: /gone/.git/worktrees/x');
+  const connects = async (script, repository, env = {}) => {
+    const at = newHome({ '.claude/settings.json': '{}\n' }, ['claude']);
+    if (repository) spawnSync('git', ['init', '-q', at.home]);
+    if (script)
+      fs.writeFileSync(path.join(at.bin, 'git'), `#!/bin/sh\n${script}\n`, { mode: 0o755 });
+    const PATH = script === null ? at.bin : `${at.bin}:/usr/bin:/bin`;
+    const { code, output } = await cli(at, ['--all'], { env: { ...ALL.env, PATH, ...env } });
+    const holdsKey = read(at.home, '.claude/settings.json').includes(KEY);
+    assert.equal(holdsKey, code === 0, output);
+    if (!holdsKey) assert.match(output, /without an answer from git .*--in-repo/);
+    return holdsKey;
+  };
+  for (const script of [owner, gone, 'exit 1', 'kill -9 $$', null]) {
+    assert.equal(await connects(script, true), false, `in a repository: ${script}`);
+    assert.equal(await connects(script, false), true, `in none: ${script}`);
+  }
+  assert.equal(await connects(none, true), true, 'git says that it is none');
+  const another = { GIT_TEST_ASSUME_DIFFERENT_OWNER: '1' };
+  assert.equal(await connects('', true, another), false, 'git itself, and the owner is another');
+});
+
 test('settings the script of the site wrote are left to its own undo', async () => {
   const at = newHome({ '.claude/settings.json': '{}\n' }, ['claude']);
   const kept = path.join(at.home, '.claude/settings.json').replaceAll('/', '%');
@@ -336,43 +362,47 @@ test('settings the script of the site wrote are left to its own undo', async () 
   assert.match((await cli(at, ['undo'])).output, /curl -fsSL https:\/\/aigrow\.gg\/setup\.sh/);
 });
 
-test('a dry run writes nothing, sends nothing and shows no key of anybody', async () => {
-  const mine = { '.gemini/.env': `GEMINI_API_KEY=${'A'.repeat(45)}\n` };
-  const at = newHome({ ...LIVED_IN, ...mine });
+test('a dry run writes nothing, sends nothing and shows what it would write', async () => {
+  const at = newHome(LIVED_IN);
   const { code, output } = await cli(at, ['--all', '--dry-run']);
   assert.equal(code, 0, output);
-  assert.match(output, /\+ .*"ANTHROPIC_AUTH_TOKEN": "ag_your_key_here"/);
-  assert.match(output, /- model = "gpt-6\.1-sol"/);
-  assert.ok(!output.includes('A'.repeat(45)));
+  assert.match(
+    output,
+    /~\/\.claude\/settings\.json\n[^~]*"ANTHROPIC_AUTH_TOKEN": "ag_your_key_here"/
+  );
+  assert.match(output, /~\/\.codex\/config\.toml\n[^~]*model = "gpt-6\.2-sol"/);
+  assert.match(output, /GEMINI_API_KEY=ag_your_key_here/);
+  assert.match(output, /"envKey": "AIGROW_API_KEY"/);
+  assert.match(output, /max_tokens: 64000/);
   assert.match(output, /Nothing was written, and nothing was sent/);
-  assert.deepEqual(filesOf(at.home), { ...LIVED_IN, ...mine });
+  assert.deepEqual(filesOf(at.home), LIVED_IN);
   assert.deepEqual(site.asked, []);
 });
 
-test('a dry run hides the value of every key, token and secret, whatever its length', async () => {
-  // Those of Google have 39 characters, others 35 and fewer.
-  const [short, long, bare] = ['s'.repeat(35), `AIza${'l'.repeat(35)}`, 'pa55'];
-  const claude = { ANTHROPIC_AUTH_TOKEN: short, ANTHROPIC_API_KEY: bare };
-  const cline = { settings: { apiKey: long, clientSecret: bare, headers: { 'x-api-key': short } } };
-  const at = newHome({
-    '.claude/settings.json': JSON.stringify({ env: claude }),
+test('a dry run shows nothing of what is in the files now, secrets least of all', async () => {
+  // No name says that the second of these is a secret, on one line or on two.
+  const args = ['--api-key', 'pa55'];
+  const claude = {
+    mcpServers: { mine: { command: 'x', args } },
+    env: { ANTHROPIC_API_KEY: 'pa55' },
+  };
+  const cline = { settings: { apiKey: 'pa55', args } };
+  const files = {
+    '.claude/settings.json': JSON.stringify(claude),
     '.cline/data/settings/providers.json': JSON.stringify(
       { providers: { anthropic: cline } },
       null,
       2
     ),
-    '.gemini/.env': `GEMINI_API_KEY='${long}'\n`,
-    '.continue/.env': `export AIGROW_API_KEY=${short}\n`,
-    '.codex/config.toml': `[model_providers.aigrow]\nexperimental_bearer_token = "${bare}"\nhttp_headers = { "api-key" = "${short}" }\n`,
-  });
-  const { code, output } = await cli(at, ['--all', '--dry-run']);
+    '.qwen/settings.json': JSON.stringify({ mcpServers: { mine: { args } } }, null, 2),
+    '.gemini/.env': "GEMINI_API_KEY='pa55'\n",
+    '.codex/config.toml': 'model = "pa55"\nargs = [\n  "--api-key",\n  "pa55"\n]\n',
+    '.aider.conf.yml': 'model: pa55\nset-env:\n  - pa55\n',
+    '.config/crush/crushrc': 'provider add mine --api-key pa55 --type openai\n',
+  };
+  const { code, output } = await cli(newHome(files), ['--all', '--dry-run']);
   assert.equal(code, 0, output);
-  for (const secret of [short, long, bare]) assert.ok(!output.includes(secret), output);
-  assert.match(output, /- GEMINI_API_KEY=\.\.\./, 'the line itself is shown');
-  // What we add ourselves shows whole.
-  assert.match(output, /\+ GEMINI_API_KEY=ag_your_key_here/);
-  assert.match(output, /\+ .*"envKey": "AIGROW_API_KEY"/);
-  assert.match(output, /\+ .*max_tokens: 64000/);
+  assert.ok(!output.includes('pa55'), output);
 });
 
 test('an option a command does not have stops it before it does anything', async () => {
@@ -395,6 +425,29 @@ test('an option a command does not have stops it before it does anything', async
   assert.deepEqual(filesOf(at.home), connected);
   assert.deepEqual(site.asked, []);
 });
+
+test(
+  'undo leaves a file with a key of ours in it to its owner alone',
+  { skip: !POSIX },
+  async () => {
+    const codex = '.codex/config.toml';
+    const settings = '.claude/settings.json';
+    const older = JSON.stringify({ env: { ANTHROPIC_AUTH_TOKEN: OTHER_KEY } });
+    const at = newHome({ [settings]: older, [codex]: 'x = 1\n', '.aider.conf.yml': 'x: 1\n' });
+    for (const file of [settings, codex, '.aider.conf.yml'])
+      fs.chmodSync(path.join(at.home, file), 0o644);
+    await connectAll(at);
+    // The key typed in a second time, where undo does not look for it.
+    fs.appendFileSync(path.join(at.home, codex), `y = "${KEY}"\n`);
+    const { code, output } = await cli(at, ['undo']);
+    assert.equal(code, 0, output);
+    assert.equal(read(at.home, settings), older);
+    assert.equal(read(at.home, codex), `x = 1\ny = "${KEY}"\n`);
+    assert.equal(modeOf(at.home, settings), 0o600, 'an older key, there before');
+    assert.equal(modeOf(at.home, codex), 0o600, 'the key of now');
+    assert.equal(modeOf(at.home, '.aider.conf.yml'), 0o644, 'no key, so as it was');
+  }
+);
 
 test('with no home folder to write in, it writes nothing', async () => {
   const at = newHome();

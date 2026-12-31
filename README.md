@@ -20,14 +20,14 @@ AIGROW sells prepaid credit for Claude, GPT, Gemini and other models, all on one
 
 `undo` and `check` take `--tools claude-code,aider` to look at some tools only, and no other option. The options of `npx aigrow` itself:
 
-| Option         |                                                                                            |
-| :------------- | :----------------------------------------------------------------------------------------- |
-| `--tools LIST` | only these tools, by the names in the table below                                          |
-| `--all`        | every tool found, without asking which                                                     |
-| `--key-stdin`  | reads the key from the input, for example from a password manager                          |
-| `--no-test`    | does not send the test request                                                             |
-| `--dry-run`    | shows every line that would change, without the keys in them, and writes and sends nothing |
-| `--in-repo`    | writes the key even in a file that git tracks                                              |
+| Option         |                                                                                                 |
+| :------------- | :---------------------------------------------------------------------------------------------- |
+| `--tools LIST` | only these tools, by the names in the table below                                               |
+| `--all`        | every tool found, without asking which                                                          |
+| `--key-stdin`  | reads the key from the input, for example from a password manager                               |
+| `--no-test`    | does not send the test request                                                                  |
+| `--dry-run`    | shows every line it would write, and none of what your files hold now; writes and sends nothing |
+| `--in-repo`    | writes the key even in a file that git tracks                                                   |
 
 The key can also come from the variable `AIGROW_API_KEY`. It is never taken as an argument, because your shell would keep it in its history.
 

@@ -11,15 +11,12 @@ import {
   LINKS,
   SAMPLE_KEY,
   byHand,
-  changedLines,
   columns,
   cost,
   credit,
   indented,
-  linesOfOurs,
   listed,
   shortKey,
-  withoutKeys,
 } from './words.js';
 
 const KEY_LENGTH = 46;
@@ -148,13 +145,11 @@ function dryRun({ computer, say, address, state }, tools) {
     say(`\n${tool.name}`);
     const asked = { api: address, key: SAMPLE_KEY, keyFile: state.keyFile, inRepo: true };
     try {
-      for (const { file, text, after, edit } of prepared(computer, tool, asked)) {
-        const isOurs = linesOfOurs(edit);
+      // Only what we write. The rest of a file, and what goes from it, can hold
+      // secrets that no name gives away.
+      for (const { file, edit } of prepared(computer, tool, asked)) {
         say(`  ${computer.short(file)}`);
-        for (const line of changedLines(text, after)) {
-          const whole = line.startsWith('+') && isOurs(line.slice(2));
-          say(`    ${whole ? line : withoutKeys(line)}`);
-        }
+        say(indented(byHand(edit)));
       }
     } catch (error) {
       if (!(error instanceof Refusal)) throw error;

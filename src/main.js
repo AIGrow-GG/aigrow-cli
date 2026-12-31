@@ -35,7 +35,7 @@ Options
   --all          every tool found, without asking which
   --key-stdin    read the key from the input: pass-manager | npx aigrow --key-stdin --all
   --no-test      do not send the short test request
-  --dry-run      show every line that would change; write and send nothing
+  --dry-run      show every line it would write; write and send nothing
   --in-repo      write the key even in a file that git tracks
   --help, --version
 

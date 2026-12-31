@@ -11,6 +11,10 @@ export const masked = (value, key) => JSON.parse(JSON.stringify(value).replaceAl
 
 const withoutKey = (text, key) => (key ? text.replaceAll(key, KEY) : text).replace(ANY_KEY, KEY);
 
+/** Whether a text has a key of AIGROW in it: this one or any other. */
+export const holdsKey = (text, key) =>
+  (key !== '' && text.includes(key)) || text.search(ANY_KEY) !== -1;
+
 const sitesIn = (text) =>
   (text.match(ADDRESS) ?? []).filter((at) => URL.canParse(at)).map((at) => new URL(at).origin);
 

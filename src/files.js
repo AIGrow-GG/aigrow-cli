@@ -141,18 +141,33 @@ export function keepCopy(name, bytes, now = new Date()) {
   }
 }
 
-/** Whether git tracks this file or would: a key there ends up in a commit. */
+/** Whether this folder or one above it has a .git, be it a folder or a file. */
+function isUnderGit(computer, folder) {
+  for (let at = folder; ; at = computer.dirname(at)) {
+    if (fs.lstatSync(computer.join(at, '.git'), { throwIfNoEntry: false })) return true;
+    if (at === computer.dirname(at)) return false;
+  }
+}
+
+/** Whether git tracks this file or would: a key there ends up in a commit. Git
+ *  can be missing, broken, or refuse a folder of another owner. None of that is
+ *  a no, unless there is no repository around the file to begin with. */
 export function gitWouldTakeIt(computer, file) {
-  const git = computer.find('git');
-  if (!git) return false;
   let folder = computer.dirname(file);
   while (!fs.existsSync(folder)) folder = computer.dirname(folder);
-  const ask = (...words) => {
-    const answer = spawnSync(git, ['-C', folder, ...words], { encoding: 'utf8' });
-    // Ctrl+C stops git as well, and no answer is not a no.
-    if (answer.error || answer.signal) throw new Refusal('git did not say whether it tracks it');
-    return answer;
-  };
-  if (ask('rev-parse', '--is-inside-work-tree').stdout.trim() !== 'true') return false;
-  return ask('check-ignore', '-q', file).status !== 0;
+  const git = computer.find('git');
+  const env = { ...computer.env, LC_ALL: 'C' }; // its words are read below
+  const ask = (...words) => spawnSync(git, ['-C', folder, ...words], { encoding: 'utf8', env });
+
+  const inside = git ? ask('rev-parse', '--is-inside-work-tree') : {};
+  if (inside.status === 0 && inside.stdout.trim() === 'true') {
+    const { status } = ask('check-ignore', '-q', file);
+    if (status === 0 || status === 1) return status === 1;
+  } else {
+    const saysNone = /^fatal: not a git repository \(or any /m.test(inside.stderr ?? '');
+    if (saysNone || !isUnderGit(computer, folder)) return false;
+  }
+  throw new Refusal(
+    'it is in a git repository, and without an answer from git your key could end up in a commit. Make `git status` work there, or add --in-repo'
+  );
 }
