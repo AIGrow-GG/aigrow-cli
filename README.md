@@ -3,7 +3,7 @@
 Connects your coding tools to the [AIGROW](https://aigrow.gg/ai-api?utm_source=npm&utm_medium=cli) API with one command. It writes the settings of Claude Code, Codex CLI and nine others for you, and puts them back when you ask.
 
 ```bash
-npx aigrow
+npx --allow-remote=root https://aigrow.gg/aigrow-1.0.0.tgz
 ```
 
 It lists the tools it finds on your computer and asks which to connect. Then it asks for your key, without showing it, and checks it with AIGROW before it changes anything. At the end it sends one short request, well under a cent of credit, and tells you what it cost.
@@ -12,13 +12,18 @@ AIGROW sells prepaid credit for Claude, GPT, Gemini and other models, all on one
 
 ## Commands
 
-| Command            | What it does                                                                                                                  |
-| :----------------- | :---------------------------------------------------------------------------------------------------------------------------- |
-| `npx aigrow`       | connects the tools                                                                                                            |
-| `npx aigrow check` | says for each tool whether it is connected, whether its key works, how much credit is left, and what is wrong if something is |
-| `npx aigrow undo`  | puts every file back as it was                                                                                                |
+The command as it is connects the tools. Two words after it do something else:
 
-`undo` and `check` take `--tools claude-code,aider` to look at some tools only, and no other option. The options of `npx aigrow` itself:
+| Word    | What it does                                                                                                                  |
+| :------ | :---------------------------------------------------------------------------------------------------------------------------- |
+| `check` | says for each tool whether it is connected, whether its key works, how much credit is left, and what is wrong if something is |
+| `undo`  | puts every file back as it was                                                                                                |
+
+```bash
+npx --allow-remote=root https://aigrow.gg/aigrow-1.0.0.tgz undo
+```
+
+`undo` and `check` take `--tools claude-code,aider` to look at some tools only, and no other option. Without them, the options are:
 
 | Option         |                                                                                                 |
 | :------------- | :---------------------------------------------------------------------------------------------- |
@@ -30,6 +35,14 @@ AIGROW sells prepaid credit for Claude, GPT, Gemini and other models, all on one
 | `--in-repo`    | writes the key even in a file that git tracks                                                   |
 
 The key can also come from the variable `AIGROW_API_KEY`. It is never taken as an argument, because your shell would keep it in its history.
+
+## Where it comes from
+
+The command takes the package from aigrow.gg, our own site. We do not publish it on npm: if you see a package named `aigrow` there, it is not ours. Do not give it your key.
+
+- `--allow-remote=root` is npm's own option to take a package from a web address you name. npm 12 refuses one without it. It has nothing to do with the root user of your computer. Some versions of npm 11 say they do not know the option, and work all the same.
+- Each version has an address of its own, and what is there never changes. The newest one is in the [guide](https://aigrow.gg/ai-api/guide#command).
+- [aigrow-1.0.0.json](https://aigrow.gg/aigrow-1.0.0.json) has the commit the package was built from, its files and its SHA-256.
 
 ## What it writes, and where
 
@@ -65,7 +78,7 @@ Cursor, and the editor extensions of Cline, Kilo Code and Roo Code, keep their s
 
 ## Undo
 
-`npx aigrow undo` gives back the same file, byte for byte. If you or the tool changed the file in the meantime, only the AIGROW lines go. A line you have since pointed at something else is yours, so it stays. Undo then keeps the dated copies and tells you where they are.
+`undo` gives back the same file, byte for byte. If you or the tool changed the file in the meantime, only the AIGROW lines go. A line you have since pointed at something else is yours, so it stays. Undo then keeps the dated copies and tells you where they are.
 
 If you also ran the setup script of aigrow.gg after this tool, undo asks you to put that back first.
 

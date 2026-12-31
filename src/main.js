@@ -1,5 +1,4 @@
 /* The command line: which command, with which options, and how it ends. */
-import { readFileSync } from 'node:fs';
 import { parseArgs } from 'node:util';
 import { ApiError, createApi } from './api.js';
 import { terminal } from './ask.js';
@@ -12,15 +11,16 @@ import { Stopped } from './stop.js';
 import { TOOLS } from './tools.js';
 import { undo } from './undo.js';
 import { userVariable } from './variable.js';
-import { LINKS } from './words.js';
+import { COMMAND, LINKS, VERSION } from './words.js';
 
-const { version } = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
+const HELP = `aigrow ${VERSION}: connects your coding tools to the AIGROW API.
 
-const HELP = `aigrow ${version}: connects your coding tools to the AIGROW API.
+  ${COMMAND}
 
-  npx aigrow            find the tools, ask for your key, write their settings
-  npx aigrow check      is each one connected, does the key work, credit left
-  npx aigrow undo       put every file back as it was
+As it is, it finds the tools, asks for your key and writes their settings.
+With one of these words after it:
+  check          is each one connected, does the key work, credit left
+  undo           put every file back as it was
 
 check and undo take --tools and nothing else.
 
@@ -33,7 +33,7 @@ Options
                    .map(({ id }) => id)
                    .join(',')}
   --all          every tool found, without asking which
-  --key-stdin    read the key from the input: pass-manager | npx aigrow --key-stdin --all
+  --key-stdin    read the key from the input, as from a password manager
   --no-test      do not send the short test request
   --dry-run      show every line it would write; write and send nothing
   --in-repo      write the key even in a file that git tracks
@@ -75,7 +75,7 @@ function toolsNamed(list) {
 function read(words) {
   if (words.some((word) => /(?:ag_|sk-)[\w-]{20,}/.test(word)))
     throw new Misuse(
-      `do not write the key in the command: your shell has now kept it in its history. Delete that key at ${LINKS.keys}, make a new one, and run npx aigrow: it asks for it`
+      `do not write the key in the command: your shell has now kept it in its history. Delete that key at ${LINKS.keys}, make a new one, and run this without it: it asks for the key`
     );
   let parsed;
   try {
@@ -114,7 +114,7 @@ export async function main(words, { address = 'https://aigrow.gg' } = {}) {
     const asked = read(words);
     ({ command } = asked);
     if (asked.help || asked.version) {
-      say(asked.help ? HELP : version);
+      say(asked.help ? HELP : VERSION);
       return 0;
     }
     if (process.env.SUDO_USER && process.getuid?.() === 0)
@@ -127,14 +127,14 @@ export async function main(words, { address = 'https://aigrow.gg' } = {}) {
       computer,
       state: openState(computer),
       variable: userVariable(computer),
-      api: createApi({ api: address, agent: `aigrow-cli/${version}` }),
+      api: createApi({ api: address, agent: `aigrow-cli/${VERSION}` }),
       say,
       ask: isTerminal && !asked.options.keyStdin ? terminal() : null,
     };
     return await COMMANDS[command](context, asked.options);
   } catch (error) {
     if (error instanceof Misuse) {
-      console.error(`aigrow: ${error.message}\nSee: npx aigrow --help`);
+      console.error(`aigrow: ${error.message}\nSee: ${COMMAND} --help`);
       return 2;
     }
     // The questions and the key come before the first change.

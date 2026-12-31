@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { addBlock, dropBlock, isOnlyOurs } from '../src/block.js';
 import { Refusal } from '../src/refusal.js';
+import { COMMAND } from '../src/words.js';
 
 const TOML = {
   format: 'toml',
@@ -22,7 +23,7 @@ const MODELS = {
   first: ['name: Main'],
   lines: ['- name: AIGROW one', '  model: one'],
 };
-const OPEN = '# >>> AIGROW setup (undo: npx aigrow undo)';
+const OPEN = `# >>> AIGROW setup (undo: ${COMMAND} undo)`;
 const CLOSE = '# <<< AIGROW setup';
 
 /** The lines still in use, ours and the comments aside. */
@@ -145,7 +146,7 @@ test('what others changed in our block stays, a whole setting at a time', () => 
   const connected = addBlock(mine, list);
   assert.equal(drop(connected.replace('x: 1', 'x: 2\n      y: 3'), list), mine);
   assert.equal(
-    drop(connected.replace('aigrow.gg', 'another.example'), list),
+    drop(connected.replace('url: https://aigrow.gg', 'url: https://another.example'), list),
     'models:\n    - name: AIGROW one\n      url: https://another.example\n      x: 1\n    - name: Local\n'
   );
   const beside = connected.replace('      x: 1\n', '      x: 1\n    - name: Mine\n      z: 1\n');
@@ -163,7 +164,7 @@ test('what others changed in our block stays, a whole setting at a time', () => 
     'a 1\nmodel large mine/two\n'
   );
   assert.equal(
-    drop(rc.replace('aigrow.gg', 'another.example'), shell),
+    drop(rc.replace('--url https://aigrow.gg', '--url https://another.example'), shell),
     'a 1\nprovider add aigrow \\\n  --url https://another.example\n'
   );
 

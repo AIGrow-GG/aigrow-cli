@@ -28,7 +28,7 @@ for (const [signal, code] of [
     const at = newHome({ [CLAUDE]: MINE }, ['claude']);
     const stopped = await connect(at, stopWith(signal, 'settings.json'));
     assert.equal(stopped.code, code, stopped.output);
-    assert.match(stopped.output, /Stopped\. .*npx aigrow undo/);
+    assert.match(stopped.output, /Stopped\. .*\/aigrow-\S+\.tgz undo/);
     assert.doesNotMatch(stopped.output, /Nothing was changed/);
     assert.deepEqual(partsIn(at.home), []);
     assert.equal(JSON.parse(read(at.home, CLAUDE)).env.ANTHROPIC_AUTH_TOKEN, KEY);

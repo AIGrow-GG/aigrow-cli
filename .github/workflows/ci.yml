@@ -25,4 +25,4 @@ jobs:
         run: npm test
       # cli.test.js has the paths and file modes of Linux and macOS in it.
       - if: runner.os == 'Windows'
-        run: node --test test/roundtrip.test.js test/undo.test.js test/windows.test.js test/json.test.js test/block.test.js test/ask.test.js
+        run: node --test test/roundtrip.test.js test/undo.test.js test/command.test.js test/windows.test.js test/json.test.js test/block.test.js test/ask.test.js

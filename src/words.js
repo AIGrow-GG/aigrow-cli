@@ -1,7 +1,15 @@
 /* What the commands print more than once: addresses, sums, keys cut short and
    the lines to add by hand. */
+import { readFileSync } from 'node:fs';
 
 const SITE = 'https://aigrow.gg';
+export const { version: VERSION } = JSON.parse(
+  readFileSync(new URL('../package.json', import.meta.url), 'utf8')
+);
+/** How a person runs this tool. It comes from our own site: the name on npm is
+ *  not ours. npx keeps what it once took from an address, so each version has
+ *  one of its own. npm 12 takes a package from an address only when told to. */
+export const COMMAND = `npx --allow-remote=root ${SITE}/aigrow-${VERSION}.tgz`;
 export const LINKS = {
   buy: `${SITE}/ai-api?utm_source=npm&utm_medium=cli`,
   keys: `${SITE}/dashboard/api/keys`,
@@ -10,6 +18,7 @@ export const LINKS = {
   models: `${SITE}/v1/models`,
   guide: (tool) => `${SITE}/ai-api/guide/${tool}`,
   guides: `${SITE}/ai-api/guide`,
+  command: `${SITE}/ai-api/guide#command`,
 };
 export const SCRIPT_UNDO = {
   shell: `curl -fsSL ${SITE}/setup.sh | sh -s -- --undo`,

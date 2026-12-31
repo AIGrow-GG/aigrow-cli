@@ -1,14 +1,14 @@
-/* `npx aigrow undo`: every file as it was before the first run. */
+/* The command `undo`: every file as it was before the first run. */
 import { sweep, undoFile } from './changes.js';
 import { uninterrupted } from './stop.js';
-import { LINKS, SCRIPT_UNDO, listed } from './words.js';
+import { COMMAND, LINKS, SCRIPT_UNDO, listed } from './words.js';
 
 /** The setup script of the site keeps copies of its own, for its own undo. */
 function sayScript({ computer, state, say }) {
   if (computer.list(computer.join(computer.scripts, 'backup')).length === 0) return;
   say('The setup script of aigrow.gg changed settings here too. To put those back:');
   say(`  ${computer.windows ? SCRIPT_UNDO.powershell : SCRIPT_UNDO.shell}`);
-  if (Object.keys(state.files).length) say('Then run npx aigrow undo once more.');
+  if (Object.keys(state.files).length) say(`Then once more:\n  ${COMMAND} undo`);
 }
 
 /** The Windows variable as it was, unless somebody has set it anew since. */

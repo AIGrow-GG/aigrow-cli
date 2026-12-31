@@ -1,4 +1,4 @@
-/* `npx aigrow`: find the tools, ask which and for the key, ask AIGROW whether
+/* The command with no other word: find the tools, ask which and for the key, ask AIGROW whether
    the key is good, write the settings, send one short request. Nothing is
    written before the key is accepted. */
 import { readAll } from './ask.js';
@@ -8,6 +8,7 @@ import { Refusal } from './refusal.js';
 import { uninterrupted } from './stop.js';
 import { ANY_TOOL, APPS, KEY_VARIABLE, TOOLS } from './tools.js';
 import {
+  COMMAND,
   LINKS,
   SAMPLE_KEY,
   byHand,
@@ -189,7 +190,7 @@ async function sayModels({ api, say }, tools) {
   const gone = [...new Set(tools.flatMap(({ models }) => models))].filter((id) => !sold?.has(id));
   if (sold && gone.length)
     say(
-      `\nNot on sale right now: ${listed(gone)}. A newer version may know better: npx aigrow@latest`
+      `\nNot on sale right now: ${listed(gone)}. A newer version may know better. The newest is at ${LINKS.command}`
     );
 }
 
@@ -256,7 +257,7 @@ export async function connect(context, options) {
   const { key, remaining } = await acceptedKey(context, options);
   const { connected, opened } = await uninterrupted(
     () => writeAll(context, tools, key, options.inRepo),
-    'What is listed is written, and npx aigrow undo puts it back.'
+    `What is listed is written. To put it back: ${COMMAND} undo`
   );
 
   sayApps(context);
@@ -265,7 +266,7 @@ export async function connect(context, options) {
   const tested = options.noTest || (await sayTest(context, key, remaining));
   say(`\nNow type: ${connected.map(({ start }) => start).join('  or  ')}`);
   if (opened) say('In a new terminal: this one does not have the key yet.');
-  say('Look at it any time:   npx aigrow check');
-  say('Put everything back:   npx aigrow undo');
+  say(`Look at it any time:\n  ${COMMAND} check`);
+  say(`Put everything back:\n  ${COMMAND} undo`);
   return tested && connected.length === tools.length ? 0 : 1;
 }

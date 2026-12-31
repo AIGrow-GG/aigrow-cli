@@ -528,7 +528,10 @@ test('check: a deleted key, a missing one, a model no longer sold, another addre
   assert.equal(code, 1);
   assert.match(output, /Claude Code {2}connected, but its key does not work, see below/);
   assert.match(output, /Key \S+: AIGROW does not accept this key/);
-  assert.match(output, /Make a new one at \S+, then run: npx aigrow/);
+  assert.match(
+    output,
+    /Make a new one at \S+, then run: npx \S+ https:\/\/aigrow\.gg\/aigrow-\S+\.tgz\n/
+  );
   assert.match(output, /Codex CLI {4}connected, but its key file is missing/);
   assert.match(output, /Cline CLI {4}connected, but AIGROW does not sell .* claude-opus-3\./);
   assert.match(output, /Aider {8}not connected: it is set to another\.example/);

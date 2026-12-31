@@ -9,8 +9,9 @@
      lines   what we add
      first   what a file that is new starts with */
 import { Refusal } from './refusal.js';
+import { COMMAND } from './words.js';
 
-const OPEN = '# >>> AIGROW setup (undo: npx aigrow undo)';
+const OPEN = `# >>> AIGROW setup (undo: ${COMMAND} undo)`;
 const CLOSE = '# <<< AIGROW setup';
 const ASIDE = '#aigrow# ';
 

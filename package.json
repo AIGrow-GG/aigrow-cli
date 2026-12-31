@@ -1,6 +1,7 @@
 {
   "name": "aigrow",
   "version": "1.0.0",
+  "private": true,
   "description": "Connect Claude Code, Codex CLI, OpenCode, Cline, Aider and other coding tools to the AIGROW API with one command, and undo it with another.",
   "keywords": [
     "aigrow",
@@ -43,8 +44,5 @@
   },
   "scripts": {
     "test": "node --test test/*.test.js"
-  },
-  "publishConfig": {
-    "access": "public"
   }
 }
