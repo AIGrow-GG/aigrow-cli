@@ -43,7 +43,7 @@ test('connects every tool on an empty home, says what it wrote, and undo leaves 
   assert.equal(code, 0, output);
   assert.match(output, /accepted: \$12\.50 of credit left/);
   assert.match(output, /gpt-6-luna answered in [\d.]+ seconds\. It cost \$0\.000012 of credit/);
-  assert.match(output, /Now type: claude {2}or {2}codex/);
+  assert.match(output, /Now, in the folder of your project, type: claude {2}or {2}codex/);
   assert.ok(!output.includes(KEY), 'the key is never printed whole');
 
   const { env } = JSON.parse(read(at.home, '.claude/settings.json'));
@@ -170,7 +170,7 @@ test('settings that cannot be read are left alone, with the lines to add by hand
   assert.match(output, /"ANTHROPIC_AUTH_TOKEN": "ag_your_key_here"/);
   assert.match(output, /config\.toml was left alone: it is written in a way/);
   assert.match(output, /model_providers\.aigrow = \{/);
-  assert.match(output, /Now type: aider/, 'the others are connected all the same');
+  assert.match(output, /of your project, type: aider/, 'the others are connected all the same');
   assert.ok(!output.includes(KEY));
   for (const [file, text] of Object.entries(broken)) assert.equal(read(at.home, file), text);
   const looked = await cli(at, ['check']);
@@ -530,7 +530,7 @@ test('check: a deleted key, a missing one, a model no longer sold, another addre
   assert.match(output, /Key \S+: AIGROW does not accept this key/);
   assert.match(
     output,
-    /Make a new one at \S+, then run: npx \S+ https:\/\/aigrow\.gg\/aigrow-\S+\.tgz\n/
+    /Make a new one at \S+, then run:\n {2}cd ~\n {2}npx \S+ https:\/\/aigrow\.gg\/aigrow-\S+\.tgz\n/
   );
   assert.match(output, /Codex CLI {4}connected, but its key file is missing/);
   assert.match(output, /Cline CLI {4}connected, but AIGROW does not sell .* claude-opus-3\./);

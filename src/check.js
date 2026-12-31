@@ -5,7 +5,7 @@ import { problemWith } from './connect.js';
 import { settingsOf, siteOf } from './look.js';
 import { Refusal } from './refusal.js';
 import { TOOLS } from './tools.js';
-import { COMMAND, LINKS, credit, listed, shortKey } from './words.js';
+import { LINKS, credit, listed, shortKey, toRun } from './words.js';
 
 /** Whether AIGROW sells a model. It takes the makers' own spellings too:
  *  claude-opus-5-5 is claude-opus-5.5. A name with no version, like opus, is
@@ -98,10 +98,10 @@ export async function check(context, { tools }) {
   for (const [key, { remaining, problem, why }] of keys) {
     if (problem) say(`Key ${shortKey(key)}: ${problem}`);
     else say(`Key ${shortKey(key)}: works, ${credit(remaining)} of credit left.`);
-    if (why === 'key') say(`Make a new one at ${LINKS.keys}, then run: ${COMMAND}`);
+    if (why === 'key') say(`Make a new one at ${LINKS.keys}, then run:\n${toRun()}`);
     if (remaining <= 0) say(`Add credit at ${LINKS.credit}`);
   }
   const connected = rows.some(([, words]) => words.startsWith('connected'));
-  if (!connected) say(`\nTo connect your tools: ${COMMAND}`);
+  if (!connected) say(`\nTo connect your tools:\n${toRun()}`);
   return connected && !broken ? 0 : 1;
 }

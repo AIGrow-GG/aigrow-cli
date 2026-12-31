@@ -10,6 +10,10 @@ export const { version: VERSION } = JSON.parse(
  *  not ours. npx keeps what it once took from an address, so each version has
  *  one of its own. npm 12 takes a package from an address only when told to. */
 export const COMMAND = `npx --allow-remote=root ${SITE}/aigrow-${VERSION}.tgz`;
+/** The lines to copy. npx obeys the .npmrc and takes the packages of the folder
+ *  it is started in, so in a stranger's project it can run other code under our
+ *  address. From the home folder it reads what is the owner's own. */
+export const toRun = (words = '') => `  cd ~\n  ${`${COMMAND} ${words}`.trim()}`;
 export const LINKS = {
   buy: `${SITE}/ai-api?utm_source=npm&utm_medium=cli`,
   keys: `${SITE}/dashboard/api/keys`,

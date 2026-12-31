@@ -8,7 +8,6 @@ import { Refusal } from './refusal.js';
 import { uninterrupted } from './stop.js';
 import { ANY_TOOL, APPS, KEY_VARIABLE, TOOLS } from './tools.js';
 import {
-  COMMAND,
   LINKS,
   SAMPLE_KEY,
   byHand,
@@ -18,6 +17,7 @@ import {
   indented,
   listed,
   shortKey,
+  toRun,
 } from './words.js';
 
 const KEY_LENGTH = 46;
@@ -257,16 +257,18 @@ export async function connect(context, options) {
   const { key, remaining } = await acceptedKey(context, options);
   const { connected, opened } = await uninterrupted(
     () => writeAll(context, tools, key, options.inRepo),
-    `What is listed is written. To put it back: ${COMMAND} undo`
+    `What is listed is written. To put it back:\n${toRun('undo')}`
   );
 
   sayApps(context);
   if (connected.length === 0) return 1;
   await sayModels(context, tools);
   const tested = options.noTest || (await sayTest(context, key, remaining));
-  say(`\nNow type: ${connected.map(({ start }) => start).join('  or  ')}`);
+  say(
+    `\nNow, in the folder of your project, type: ${connected.map(({ start }) => start).join('  or  ')}`
+  );
   if (opened) say('In a new terminal: this one does not have the key yet.');
-  say(`Look at it any time:\n  ${COMMAND} check`);
-  say(`Put everything back:\n  ${COMMAND} undo`);
+  say(`Look at it any time:\n${toRun('check')}`);
+  say(`Put everything back:\n${toRun('undo')}`);
   return tested && connected.length === tools.length ? 0 : 1;
 }

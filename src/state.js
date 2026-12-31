@@ -88,12 +88,21 @@ export function openState(computer) {
     makeFolder,
     dropFolders,
     save,
-    /** Once nothing is changed any more, nothing of ours stays, except the
-     *  copies undo has left, which git goes on ignoring. */
+    /** Once nothing is changed any more, nothing of ours stays. What does stay
+     *  is the owner's: the copies undo has left, or a file they have changed.
+     *  Either can hold a key, so git goes on ignoring the folder until it is
+     *  empty. Gives back the names of what is left. */
     close: () => {
       for (const at of [keyFile, file]) fs.rmSync(at, { force: true });
-      if (computer.list(copies).length === 0) fs.rmSync(ignore, { force: true });
       dropFolders();
+      const left = computer
+        .list(computer.own)
+        .filter((name) => computer.join(computer.own, name) !== ignore);
+      if (left.length === 0) {
+        fs.rmSync(ignore, { force: true });
+        dropFolders();
+      }
+      return left;
     },
   };
 }

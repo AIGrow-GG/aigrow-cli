@@ -11,11 +11,14 @@ import { Stopped } from './stop.js';
 import { TOOLS } from './tools.js';
 import { undo } from './undo.js';
 import { userVariable } from './variable.js';
-import { COMMAND, LINKS, VERSION } from './words.js';
+import { LINKS, VERSION, toRun } from './words.js';
 
 const HELP = `aigrow ${VERSION}: connects your coding tools to the AIGROW API.
 
-  ${COMMAND}
+${toRun()}
+
+Run it from your home folder: npx reads settings from the folder it is
+started in. In the Windows Command Prompt the first line is cd %USERPROFILE%
 
 As it is, it finds the tools, asks for your key and writes their settings.
 With one of these words after it:
@@ -134,7 +137,7 @@ export async function main(words, { address = 'https://aigrow.gg' } = {}) {
     return await COMMANDS[command](context, asked.options);
   } catch (error) {
     if (error instanceof Misuse) {
-      console.error(`aigrow: ${error.message}\nSee: ${COMMAND} --help`);
+      console.error(`aigrow: ${error.message}\nSee:\n${toRun('--help')}`);
       return 2;
     }
     // The questions and the key come before the first change.

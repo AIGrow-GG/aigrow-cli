@@ -11,7 +11,7 @@
 import { Refusal } from './refusal.js';
 import { COMMAND } from './words.js';
 
-const OPEN = `# >>> AIGROW setup (undo: ${COMMAND} undo)`;
+const OPEN = `# >>> AIGROW setup (undo, from your home folder: ${COMMAND} undo)`;
 const CLOSE = '# <<< AIGROW setup';
 const ASIDE = '#aigrow# ';
 

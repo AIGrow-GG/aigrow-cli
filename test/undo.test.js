@@ -208,6 +208,36 @@ test('a file of ours that was changed since is kept as a copy before it goes', a
 });
 
 const hasGit = spawnSync('git', ['--version']).status === 0;
+test(
+  'our folder stays out of git for as long as a file of theirs is in it, and undo says so',
+  { skip: !hasGit },
+  async () => {
+    const at = newHome({}, ['aider']);
+    const git = (...words) =>
+      spawnSync('git', ['-C', at.home, ...words], { encoding: 'utf8' }).stdout.trim();
+    git('init', '-q');
+    await connect(at);
+    // The owner points the file at another provider, with a key of their own.
+    const models = path.join(OWN, 'aider.yml');
+    change(at, models, [site.address, 'https://another.example'], [KEY, 'sk-their-own-key']);
+    const { code, output } = await undo(at);
+    assert.equal(code, 0, output);
+    assert.match(read(at.home, models), /sk-their-own-key/, 'it is theirs, so it stays');
+    assert.equal(git('status', '--porcelain', '--untracked-files=all'), '');
+    assert.match(output, /aider\.yml {2}is not as this tool wrote it, so it is yours/);
+    assert.match(output, /Git leaves that folder out/);
+    assert.doesNotMatch(output, /Done\./);
+    assert.ok(!output.includes('sk-their-own-key'));
+
+    // Once they have taken it away, nothing of the folder is left.
+    fs.rmSync(path.join(at.home, models));
+    await connect(at);
+    const again = await undo(at);
+    assert.match(again.output, /Done\./);
+    assert.deepEqual(fs.readdirSync(path.join(at.home, OWN)), []);
+  }
+);
+
 test('copies stay out of a home that is a git repository', { skip: !hasGit }, async () => {
   const file = path.join('.gemini', '.env');
   const at = newHome({ [file]: 'GEMINI_API_KEY=old-key\nA=1\n', '.gitignore': '.env\n' }, [
@@ -225,7 +255,10 @@ test('copies stay out of a home that is a git repository', { skip: !hasGit }, as
   assert.deepEqual(untracked(), []);
 
   change(at, file, ['A=1', 'A=2']);
-  assert.equal((await undo(at)).code, 0);
+  const { code, output } = await undo(at);
+  assert.equal(code, 0, output);
   assert.equal(copiesIn(at.home).length, 1);
   assert.deepEqual(untracked(), [], 'nor once undo has left one behind');
+  assert.match(output, /copies {2}has the earlier versions of what has changed since/);
+  assert.doesNotMatch(output, /Done\./);
 });

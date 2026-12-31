@@ -3,8 +3,11 @@
 Connects your coding tools to the [AIGROW](https://aigrow.gg/ai-api?utm_source=npm&utm_medium=cli) API with one command. It writes the settings of Claude Code, Codex CLI and nine others for you, and puts them back when you ask.
 
 ```bash
-npx --allow-remote=root https://aigrow.gg/aigrow-1.0.0.tgz
+cd ~
+npx --allow-remote=root https://aigrow.gg/aigrow-1.0.1.tgz
 ```
+
+Run it from your home folder, because npx reads settings from the folder it is started in: a project somebody else wrote could run its own code that way. In the Windows Command Prompt the first line is `cd %USERPROFILE%`. No tool needs a project folder for this.
 
 It lists the tools it finds on your computer and asks which to connect. Then it asks for your key, without showing it, and checks it with AIGROW before it changes anything. At the end it sends one short request, well under a cent of credit, and tells you what it cost.
 
@@ -20,7 +23,8 @@ The command as it is connects the tools. Two words after it do something else:
 | `undo`  | puts every file back as it was                                                                                                |
 
 ```bash
-npx --allow-remote=root https://aigrow.gg/aigrow-1.0.0.tgz undo
+cd ~
+npx --allow-remote=root https://aigrow.gg/aigrow-1.0.1.tgz undo
 ```
 
 `undo` and `check` take `--tools claude-code,aider` to look at some tools only, and no other option. Without them, the options are:
@@ -42,7 +46,7 @@ The command takes the package from aigrow.gg, our own site. We do not publish it
 
 - `--allow-remote=root` is npm's own option to take a package from a web address you name. npm 12 refuses one without it. It has nothing to do with the root user of your computer. Some versions of npm 11 say they do not know the option, and work all the same.
 - Each version has an address of its own, and what is there never changes. The newest one is in the [guide](https://aigrow.gg/ai-api/guide#command).
-- [aigrow-1.0.0.json](https://aigrow.gg/aigrow-1.0.0.json) has the commit the package was built from, its files and its SHA-256.
+- [aigrow-1.0.1.json](https://aigrow.gg/aigrow-1.0.1.json) has the commit the package was built from, its files and its SHA-256.
 
 ## What it writes, and where
 
@@ -78,7 +82,7 @@ Cursor, and the editor extensions of Cline, Kilo Code and Roo Code, keep their s
 
 ## Undo
 
-`undo` gives back the same file, byte for byte. If you or the tool changed the file in the meantime, only the AIGROW lines go. A line you have since pointed at something else is yours, so it stays. Undo then keeps the dated copies and tells you where they are.
+`undo` gives back the same file, byte for byte. If you or the tool changed the file in the meantime, only the AIGROW lines go. A line you have since pointed at something else is yours, so it stays. Undo then keeps the dated copies and tells you what stays, where and why. Git goes on ignoring `~/.config/aigrow-cli` until nothing is left in it.
 
 If you also ran the setup script of aigrow.gg after this tool, undo asks you to put that back first.
 

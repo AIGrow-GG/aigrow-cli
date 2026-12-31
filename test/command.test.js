@@ -16,9 +16,11 @@ test('it is at our own address, with the version in it', async () => {
   assert.equal(COMMAND, `npx --allow-remote=root https://aigrow.gg/aigrow-${VERSION}.tgz`);
   const site = await startSite();
   const help = await run(site.address, newHome(), ['--help']);
-  assert.ok(help.output.includes(`  ${COMMAND}\n`), help.output);
+  assert.ok(help.output.includes(`  cd ~\n  ${COMMAND}\n`), help.output);
+  assert.match(help.output, /Run it from your home folder: npx reads settings from the folder/);
+  assert.match(help.output, /Command Prompt .*cd %USERPROFILE%/);
   const wrong = await run(site.address, newHome(), ['nonsense']);
-  assert.ok(wrong.output.includes(`See: ${COMMAND} --help`), wrong.output);
+  assert.ok(wrong.output.includes(`See:\n  cd ~\n  ${COMMAND} --help`), wrong.output);
 });
 
 test('no text takes the package from npm, and the README names this version', () => {

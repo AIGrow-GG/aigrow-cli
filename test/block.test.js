@@ -23,7 +23,7 @@ const MODELS = {
   first: ['name: Main'],
   lines: ['- name: AIGROW one', '  model: one'],
 };
-const OPEN = `# >>> AIGROW setup (undo: ${COMMAND} undo)`;
+const OPEN = `# >>> AIGROW setup (undo, from your home folder: ${COMMAND} undo)`;
 const CLOSE = '# <<< AIGROW setup';
 
 /** The lines still in use, ours and the comments aside. */
