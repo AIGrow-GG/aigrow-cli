@@ -348,7 +348,8 @@ test('no answer from git is not a no', { skip: !hasGit }, async () => {
     assert.equal(await connects(script, false), true, `in none: ${script}`);
   }
   assert.equal(await connects(none, true), true, 'git says that it is none');
-  const another = { GIT_TEST_ASSUME_DIFFERENT_OWNER: '1' };
+  // Without the settings of the system, which can trust every folder.
+  const another = { GIT_TEST_ASSUME_DIFFERENT_OWNER: '1', GIT_CONFIG_NOSYSTEM: '1' };
   assert.equal(await connects('', true, another), false, 'git itself, and the owner is another');
 });
 

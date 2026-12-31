@@ -83,7 +83,7 @@ Once a tool is connected, what you ask it goes to AIGROW: see the [privacy polic
 ## Good to know
 
 - It needs Node.js 20 or later.
-- The Windows part has been tested on Linux only so far. If it goes wrong on your computer, write to us.
+- On Windows, tests write, check and put back the settings of every tool, but none of the tools has been started there with them yet. If one goes wrong on your computer, write to us.
 - Use a recent Gemini CLI. Version 0.49 swaps the model in its settings for one of its own, and AIGROW then answers "Unknown model". Version 0.74.1 works.
 - Behind a proxy, Node.js uses your proxy variables when `NODE_USE_ENV_PROXY=1` is set (Node.js 22.21, or 24 and later).
 - Without Node.js there is a shell script that writes the same settings: `curl -fsSL https://aigrow.gg/setup.sh | sh`
