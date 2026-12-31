@@ -2,7 +2,6 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { addBlock, dropBlock, isOnlyOurs } from '../src/block.js';
 import { Refusal } from '../src/refusal.js';
-import { COMMAND } from '../src/words.js';
 
 const TOML = {
   format: 'toml',
@@ -23,7 +22,7 @@ const MODELS = {
   first: ['name: Main'],
   lines: ['- name: AIGROW one', '  model: one'],
 };
-const OPEN = `# >>> AIGROW setup (undo, from your home folder: ${COMMAND} undo)`;
+const OPEN = '# >>> AIGROW setup (how to undo it: https://aigrow.gg/ai-api/guide#command)';
 const CLOSE = '# <<< AIGROW setup';
 
 /** The lines still in use, ours and the comments aside. */

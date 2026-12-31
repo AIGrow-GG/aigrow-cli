@@ -95,6 +95,11 @@ export const copiesIn = (home) =>
 
 const RUN = path.join(import.meta.dirname, 'run.js');
 
+/** The lines that start npx wherever their reader happens to stand: in a
+ *  stranger's project that can run its code. Each needs `cd ~` right above. */
+export const unguarded = (text) =>
+  text.split('\n').filter((line, i, all) => /\bnpx +-/.test(line) && all[i - 1]?.trim() !== 'cd ~');
+
 /** What a program finds in its environment, with this home and nothing of the
  *  real one. */
 const systemOf = (home, bin) =>
@@ -109,7 +114,8 @@ const systemOf = (home, bin) =>
       }
     : { HOME: home, PATH: `${bin}:/usr/bin:/bin` };
 
-/** Runs the command in a home and gives back its exit code and its words. */
+/** Runs the command in a home and gives back its exit code and its words, none
+ *  of which may give the npx line alone. */
 export function run(address, { home, bin }, words, { env = {}, input = '' } = {}) {
   const child = spawn(process.execPath, [RUN, address, ...words], {
     cwd: home,
@@ -120,5 +126,11 @@ export function run(address, { home, bin }, words, { env = {}, input = '' } = {}
   let output = '';
   child.stdout.on('data', (chunk) => (output += chunk));
   child.stderr.on('data', (chunk) => (output += chunk));
-  return new Promise((resolve) => child.on('close', (code) => resolve({ code, output })));
+  return new Promise((resolve, reject) =>
+    child.on('close', (code) => {
+      const bare = unguarded(output);
+      if (bare.length) reject(new Error(`npx without cd ~ above it: ${bare.join(' | ')}`));
+      else resolve({ code, output });
+    })
+  );
 }
