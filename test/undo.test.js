@@ -52,7 +52,7 @@ test('a file the script of the site changed afterwards waits for the undo of the
   const copy = path.join(scripts, path.join(at.home, CLAUDE).replace(/[\\/:]/g, '%'));
   fs.mkdirSync(scripts, { recursive: true });
   fs.writeFileSync(copy, connected);
-  change(at, CLAUDE, ['claude-opus-5.5', 'claude-opus-5']);
+  change(at, CLAUDE, ['claude-opus-5.6', 'claude-opus-5']);
   const after = read(at.home, CLAUDE);
 
   const early = await undo(at);
@@ -179,7 +179,7 @@ test('lines of ours changed since stay in the text files too, once each', async 
   await connect(at);
   change(at, codex, ['model = "gpt-6.2-sol"', 'model = "gpt-7"']);
   change(at, gemini, [KEY, 'their-key'], [site.address, 'https://another.example']);
-  change(at, aider, ['model: anthropic/claude-opus-5.5\nweak', 'model: mine\nweak']);
+  change(at, aider, ['model: anthropic/claude-opus-5.6\nweak', 'model: mine\nweak']);
   const { code, output } = await undo(at);
   assert.equal(code, 0, output);
   assert.equal(read(at.home, codex), 'model = "gpt-7"\nmodel_provider = "openai"\nx = 1\n');

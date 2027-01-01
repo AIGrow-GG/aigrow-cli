@@ -4,7 +4,7 @@ Connects your coding tools to the [AIGROW](https://aigrow.gg/ai-api?utm_source=n
 
 ```bash
 cd ~
-npx --allow-remote=root https://aigrow.gg/aigrow-1.0.1.tgz
+npx --allow-remote=root https://aigrow.gg/aigrow-1.0.2.tgz
 ```
 
 Run it from your home folder, because npx reads settings from the folder it is started in: a project somebody else wrote could run its own code that way. In the Windows Command Prompt the first line is `cd %USERPROFILE%`. No tool needs a project folder for this.
@@ -24,7 +24,7 @@ The command as it is connects the tools. Two words after it do something else:
 
 ```bash
 cd ~
-npx --allow-remote=root https://aigrow.gg/aigrow-1.0.1.tgz undo
+npx --allow-remote=root https://aigrow.gg/aigrow-1.0.2.tgz undo
 ```
 
 `undo` and `check` take `--tools claude-code,aider` to look at some tools only, and no other option. Without them, the options are:
@@ -46,7 +46,7 @@ The command takes the package from aigrow.gg, our own site. We do not publish it
 
 - `--allow-remote=root` is npm's own option to take a package from a web address you name. npm 12 refuses one without it. It has nothing to do with the root user of your computer. Some versions of npm 11 say they do not know the option, and work all the same.
 - Each version has an address of its own, and what is there never changes. The newest one is in the [guide](https://aigrow.gg/ai-api/guide#command).
-- [aigrow-1.0.1.json](https://aigrow.gg/aigrow-1.0.1.json) has the commit the package was built from, its files and its SHA-256.
+- [aigrow-1.0.2.json](https://aigrow.gg/aigrow-1.0.2.json) has the commit the package was built from, its files and its SHA-256.
 
 ## What it writes, and where
 

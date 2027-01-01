@@ -14,8 +14,8 @@
    for the whole conversation again. */
 import { tomlPart } from './block.js';
 
-const OPUS = 'claude-opus-5.5';
-const SONNET = 'claude-sonnet-5.5';
+const OPUS = 'claude-opus-5.6';
+const SONNET = 'claude-sonnet-5.6';
 const HAIKU = 'claude-haiku-5.5';
 const GPT = 'gpt-6.2-sol';
 const GEMINI = 'gemini-3.8-flash';
@@ -45,7 +45,7 @@ export const TOOLS = [
     id: 'claude-code',
     name: 'Claude Code',
     start: 'claude',
-    models: [OPUS, SONNET],
+    models: [OPUS, SONNET, HAIKU],
     found: (c) => c.has('claude') || c.runs(c.inHome('.local', 'bin', 'claude')),
     edits: (c, { api, key }) => [
       {
@@ -58,7 +58,7 @@ export const TOOLS = [
           [['env', 'ANTHROPIC_MODEL'], OPUS],
           [['env', 'ANTHROPIC_DEFAULT_OPUS_MODEL'], OPUS],
           [['env', 'ANTHROPIC_DEFAULT_SONNET_MODEL'], SONNET],
-          [['env', 'ANTHROPIC_DEFAULT_HAIKU_MODEL'], SONNET],
+          [['env', 'ANTHROPIC_DEFAULT_HAIKU_MODEL'], HAIKU],
         ],
       },
     ],
@@ -210,14 +210,14 @@ export const TOOLS = [
     id: 'aider',
     name: 'Aider',
     start: 'aider',
-    models: [OPUS, SONNET],
+    models: [OPUS, SONNET, HAIKU],
     found: (c) => c.has('aider'),
     edits: (c, { api, key }) => {
       const models = c.join(c.own, 'aider.yml');
       return [
         {
           file: models,
-          whole: [OPUS, SONNET]
+          whole: [OPUS, SONNET, HAIKU]
             .map(
               (model) => `- name: anthropic/${model}
   edit_format: diff
@@ -240,7 +240,7 @@ export const TOOLS = [
             keys: ['model', 'weak-model', 'cache-prompts', 'model-settings-file'],
             lines: [
               `model: anthropic/${OPUS}`,
-              `weak-model: anthropic/${SONNET}`,
+              `weak-model: anthropic/${HAIKU}`,
               'cache-prompts: true',
               `model-settings-file: ${yamlQuoted(models)}`,
             ],

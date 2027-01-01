@@ -19,7 +19,7 @@ const modeOf = (home, file) => fs.statSync(path.join(home, file)).mode & 0o777;
 /** Settings as people have them, each with something ours must replace. */
 const LIVED_IN = {
   '.claude/settings.json':
-    '{\n  "model": "opus",\n  "env": {\n    "EDITOR": "vim",\n    "ANTHROPIC_MODEL": "claude-opus-5-6"\n  },\n  "permissions": { "allow": ["Bash(ls // *)"] }\n}\n',
+    '{\n  "model": "opus",\n  "env": {\n    "EDITOR": "vim",\n    "ANTHROPIC_MODEL": "claude-opus-5-5"\n  },\n  "permissions": { "allow": ["Bash(ls // *)"] }\n}\n',
   '.codex/config.toml':
     '# mine\nmodel = "gpt-6.1-sol"\nsandbox_mode = "read-only"\n\n[projects."/home/me/shop"]\ntrust_level = "trusted"\nmodel = "kept"\n',
   '.config/opencode/opencode.jsonc':
@@ -71,7 +71,9 @@ test('keeps what was in the settings, copies it first, and gives back the same b
 
   const claude = JSON.parse(read(at.home, '.claude/settings.json'));
   assert.equal(claude.env.EDITOR, 'vim');
-  assert.equal(claude.env.ANTHROPIC_MODEL, 'claude-opus-5.5');
+  assert.equal(claude.env.ANTHROPIC_MODEL, 'claude-opus-5.6');
+  // What its titles and summaries run on.
+  assert.equal(claude.env.ANTHROPIC_DEFAULT_HAIKU_MODEL, 'claude-haiku-5.5');
   assert.deepEqual(claude.permissions, { allow: ['Bash(ls // *)'] });
   assert.match(read(at.home, '.config/opencode/opencode.jsonc'), /\/\/ my theme\n.*\/\/ daily\n/s);
   assert.ok(!fs.existsSync(path.join(at.home, '.config/opencode/opencode.json')));
@@ -517,7 +519,7 @@ test('check: a deleted key, a missing one, a model no longer sold, another addre
     fs.writeFileSync(path.join(at.home, file), read(at.home, file).replaceAll(from, to));
   edit('.claude/settings.json', KEY, OTHER_KEY);
   fs.rmSync(path.join(at.home, '.config/aigrow-cli/key'));
-  edit('.cline/data/settings/providers.json', 'claude-opus-5.5', 'claude-opus-3');
+  edit('.cline/data/settings/providers.json', 'claude-opus-5.6', 'claude-opus-3');
   const theirs = 'sk-somebody-elses-key';
   fs.writeFileSync(
     path.join(at.home, '.aider.conf.yml'),
@@ -553,7 +555,7 @@ test('check: an address that only begins like ours, a broken one, and a model by
     assert.match(await looked({ ...ours, ANTHROPIC_BASE_URL: address }), words);
   assert.ok(!site.asked.some(({ key }) => key), 'none of these keys is sent');
   assert.match(await looked({ ...ours, ANTHROPIC_MODEL: 'opus' }), /Claude Code {2}connected\n/);
-  assert.match(await looked({ ...ours, ANTHROPIC_MODEL: 'claude-opus-5-5[1m]' }), /connected\n/);
+  assert.match(await looked({ ...ours, ANTHROPIC_MODEL: 'claude-opus-5-6[1m]' }), /connected\n/);
 });
 
 test('check: settings that are right but that something else overrules', async () => {
